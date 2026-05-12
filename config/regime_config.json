@@ -1,0 +1,62 @@
+{
+  "thresholds": {
+    "bull_breadth": 0.55,
+    "bull_trend": 0.05,
+    "bear_breadth": 0.35,
+    "bear_trend": -0.05,
+    "bear_breadth_floor": 0.30,
+    "confirm_days": 3,
+    "ma_period": 20,
+    "trend_period": 20
+  },
+  "modes": {
+    "BULL": {
+      "label": "🟢牛市进攻",
+      "top_n": 4,
+      "invest_pct": 1.0,
+      "rebal_freq": 10,
+      "weights": {
+        "mom_10d": 0.25,
+        "mom_20d": 0.25,
+        "ma5": 0.15,
+        "vt": 0.15,
+        "bo": 0.15,
+        "tc": 0.05
+      }
+    },
+    "NEUTRAL": {
+      "label": "🟡震荡中性",
+      "top_n": 6,
+      "invest_pct": 0.85,
+      "rebal_freq": 10,
+      "weights": {
+        "mom_20d": 0.20,
+        "mom_40d": 0.15,
+        "ma5": 0.08,
+        "ma20": 0.08,
+        "bo": 0.10,
+        "vt": 0.08,
+        "tc": 0.10,
+        "rev_5d": -0.05,
+        "dv": -0.08,
+        "vol20": -0.08
+      }
+    },
+    "BEAR": {
+      "label": "🔴熊市防守",
+      "top_n": 10,
+      "invest_pct": 0.50,
+      "rebal_freq": 20,
+      "weights": {
+        "mom_60d": 0.08,
+        "vol20": -0.25,
+        "dv": -0.22,
+        "rev_5d": -0.12,
+        "rsi": -0.08,
+        "ma60": 0.10,
+        "tc": 0.12,
+        "ma20": 0.07
+      }
+    }
+  }
+}
