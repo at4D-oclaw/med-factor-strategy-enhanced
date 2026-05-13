@@ -1,11 +1,13 @@
 """
 因子计算库
-提供动量、波动率、趋势、技术指标等量化因子
+提供动量、波动率、趋势、技术指标等量化因子（含增强因子）
 """
 
 import math
 import statistics
-from typing import Optional
+from typing import Optional, Dict, List
+from .factors_enhanced import create_enhanced_factors
+from .data_router import get_data_router
 
 
 def returns(closes: list[float], days: int) -> Optional[float]:
@@ -85,9 +87,8 @@ def rsi(closes: list[float], period: int = 14) -> Optional[float]:
     return 100 - (100 / (1 + rs))
 
 
-# ---------- 因子计算入口 ----------
-
-FACTOR_FUNCS = {
+# ---------- 基础因子计算入口 ----------
+BASE_FACTOR_FUNCS = {
     "mom_10d": lambda c, v, h: returns(c, 10),
     "mom_20d": lambda c, v, h: returns(c, 20),
     "mom_40d": lambda c, v, h: returns(c, 40),
@@ -105,14 +106,84 @@ FACTOR_FUNCS = {
     "rsi": lambda c, v, h: rsi(c, 14),
 }
 
+# ---------- 增强因子实例 ----------
+ENHANCED_FACTORS = create_enhanced_factors()
 
-def compute_all(
+# ---------- 完整因子集合 ----------
+ALL_FACTOR_FUNCS = {**BASE_FACTOR_FUNCS} volatility(c, 20),
+    "vol60": lambda c, v, h: volatility(c, 60),
+    "vt": lambda c, v, h: volume_trend(v, 10),
+    "ma5": lambda c, v, h: ma_distance(c, 5),
+    "ma20": lambda c, v, h: ma_distance(c, 20),
+    "ma60": lambda c, v, h: ma_distance(c, 60),
+    "bo": lambda c, v, h: breakout_strength(c, h, 20),
+    "tc": lambda c, v, h: trend_consistency(c, 40),
+    "dv": lambda c, v, h: downside_volatility(c, 20),
+    "rsi": lambda c, v, h: rsi(c, 14),
+}
+
+
+def compute_all_base(
     closes: list[float], volumes: list[float], highs: list[float]
 ) -> dict[str, Optional[float]]:
-    """计算所有因子，返回 {因子名: 值}"""
+    """计算基础因子（原med-factor逻辑）"""
     if len(closes) < 60:
         return {}
-    return {name: fn(closes, volumes, highs) for name, fn in FACTOR_FUNCS.items()}
+    return {name: fn(closes, volumes, highs) for name, fn in BASE_FACTOR_FUNCS.items()}
+
+
+def compute_all_enhanced(symbols: list[str]) -> dict[str, dict[str, float]]:
+    """计算增强因子（按股票）"""
+    results = {}
+    router = get_data_router()
+    top20_symbols = router.get_top20_symbols()
+
+    for symbol in symbols:
+        symbol_factors = {}
+        for factor in ENHANCED_FACTORS:
+            try:
+                value = factor.calculate(symbol)
+                symbol_factors[factor.name] = value
+            except Exception as e:
+                symbol_factors[factor.name] = 0.0
+                print(f"增强因子计算失败({symbol}): {e}")
+
+        # 非Top20股票增强因子设为0
+        if symbol not in top20_symbols:
+            for factor in ENHANCED_FACTORS:
+                symbol_factors[factor.name] = 0.0
+
+        results[symbol] = symbol_factors
+
+    return results
+
+
+def compute_all_comprehensive(
+    closes_dict: dict[str, list[float]],
+    volumes_dict: dict[str, list[float]],
+    highs_dict: dict[str, list[float]]
+) -> dict[str, dict[str, float]]:
+    """计算完整因子体系（兼容原接口）"""
+    results = {}
+
+    for symbol in closes_dict.keys():
+        # 计算基础因子
+        base_factors = compute_all_base(
+            closes_dict[symbol],
+            volumes_dict[symbol],
+            highs_dict[symbol]
+        )
+
+        # 计算增强因子
+        enhanced_factors = compute_all_enhanced([symbol])
+
+        # 合并结果
+        symbol_results = base_factors.copy()
+        symbol_results.update(enhanced_factors[symbol])
+
+        results[symbol] = symbol_results
+
+    return results
 
 
 def zscore(values: dict[str, Optional[float]]) -> dict[str, float]:

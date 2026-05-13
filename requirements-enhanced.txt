@@ -1,0 +1,5 @@
+mootdx>=0.10.3
+akshare>=1.10.2
+pandas>=2.0.3
+stockstats>=0.5.2
+redis>=4.5.0
