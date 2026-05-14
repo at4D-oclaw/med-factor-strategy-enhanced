@@ -1,0 +1,49 @@
+# 忽略个人配置文件
+.claude/
+sync_log.txt
+
+# 忽略输出目录
+output/
+output_v2/
+output_v3/
+
+# 忽略Python缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 忽略系统文件
+.DS_Store
+*.swp
+*.swo
+
+# 忽略IDE文件
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# 忽略临时文件
+*.tmp
+*.temp
+
+# 忽略日志文件
+*.log
+
+# 忽略数据文件（用户需要自行准备）
+data/
+*.csv
+*.db
+*.sqlite
+
+# 忽略环境变量文件
+.env
+.env.local
+
+# 忽略Jupyter Notebook检查点
+.ipynb_checkpoints/
+
+# 忽略虚拟环境
+venv/
+env/
+.venv/

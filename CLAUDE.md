@@ -4,7 +4,7 @@
 基于沪深两市日线OHLCV数据的量化交易策略系统，目标年化20%+。
 
 ## 数据源
-- **位置**: `/mnt/d/db/SH/` (上交所 24,953只) + `/mnt/d/db/SZ/` (深交所 22,717只)
+- **位置**: `./data/SH/` (上交所) + `./data/SZ/` (深交所)
 - **格式**: CSV, 字段: timetag, open, high, low, close, volumn, amount
 - **时间**: 从2022年底开始的日线数据
 
@@ -52,11 +52,11 @@
 ```
 
 ## 输出文件位置
-- 全量结果: `/home/at4d/trading_strategy/output/full_summary/performance_summary.csv`
-- 年化>20%: `/home/at4d/trading_strategy/output/target_20pct/`
+- 全量结果: `./output/full_summary/performance_summary.csv`
+- 年化>20%: `./output/target_20pct/`
 - Top50: (在 full_summary 中按年化排序取前50)
-- 最优参数: `/home/at4d/trading_strategy/best_params_v3.json`
-- 已复制到: `D:\db\SH\trading_results\`
+- 最优参数: `./best_params_v3.json`
+- 已复制到: `[本地备份路径]`
 
 ## 关键代码文件
 - `strategies_v3.py` - V3策略核心（评分制信号生成）

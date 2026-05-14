@@ -1,9 +1,10 @@
 """交易策略系统配置参数 V2 - 优化版"""
 
 # 数据路径
-DATA_DIR_SH = "/mnt/d/db/SH"
-DATA_DIR_SZ = "/mnt/d/db/SZ"
-OUTPUT_DIR = "/home/at4d/trading_strategy/output_v2"
+import os
+DATA_DIR_SH = os.getenv('DATA_DIR_SH', './data/SH')
+DATA_DIR_SZ = os.getenv('DATA_DIR_SZ', './data/SZ')
+OUTPUT_DIR = os.getenv('OUTPUT_DIR_V2', './output_v2')
 
 # 回测参数
 INITIAL_CAPITAL = 1_000_000

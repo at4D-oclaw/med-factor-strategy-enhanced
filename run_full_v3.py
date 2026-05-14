@@ -12,7 +12,8 @@ from backtest_v2 import backtest_v2
 import report
 from config import DATA_DIR_SH, DATA_DIR_SZ
 
-OUTPUT_DIR_V3 = "/home/at4d/trading_strategy/output_v3"
+import os
+OUTPUT_DIR_V3 = os.getenv('OUTPUT_DIR_V3', './output_v3')
 
 
 def _run_one(args):
